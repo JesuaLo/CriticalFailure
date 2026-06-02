@@ -32,4 +32,9 @@ class SistemaDeJuego extends Model
     {
         return $this->hasMany(AtributoDefinicion::class, 'sistema_de_juego_id');
     }
+
+    public function habilidades()
+    {
+        return $this->hasMany(HabilidadDefinicion::class, 'sistema_de_juego_id');
+    }
 }

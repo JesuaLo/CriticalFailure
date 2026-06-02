@@ -14,6 +14,11 @@ class AtributoPersonajeValor extends Model
         'valor',
     ];
 
+    public function getModificadorDnd()
+    {
+        return floor(($this->valor - 10) / 2);
+    }
+
     public function atributo()
     {
         return $this->belongsTo(AtributoDefinicion::class, 'atributo_definicion_id');

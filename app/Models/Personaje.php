@@ -56,4 +56,9 @@ class Personaje extends Model
         return $this->hasMany(AtributoPersonajeValor::class, 'personaje_id');
     }
 
+    public function habilidades()
+    {
+        return $this->hasMany(HabilidadPersonajeValor::class, 'personaje_id');
+    }
+
 }

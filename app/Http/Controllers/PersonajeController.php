@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Personaje;
+use App\Models\PersonajeDnD;
 use App\Models\SistemaDeJuego;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -15,7 +16,16 @@ class PersonajeController extends Controller
      */
     public function personajesUser()
     {
-        $personajes = Auth::user()->personajes()->with('sistemaDeJuego')->get();
+        /**
+         * @var \App\Models\User|null $user
+         */
+        $user = Auth::user();
+
+        if (!$user) {
+            abort(403, 'No autorizado');
+        }
+        
+        $personajes = $user?->personajes()->with('sistemaDeJuego')->get();
 
         return Inertia::render('Personajes/Index', [
             'personajes' => $personajes,
@@ -48,11 +58,44 @@ class PersonajeController extends Controller
             abort(404);
         }
 
-        $personaje->load('user', 'sistemaDeJuego', 'atributos.atributo');
+        if ($sistema->slug == 'dnd-5e') {
+            $personaje = PersonajeDnD::find($personaje->id);
+        }
+
+        $personaje->load(
+            'user',
+            'sistemaDeJuego',
+            'atributos.atributo',
+            'habilidades.habilidad.atributo',
+            );
+
+        $extraData = [];
+        if ($personaje instanceof PersonajeDnD) {
+
+            $todasLasHabilidades = $sistema->habilidades()->with('atributo')->get();
+
+            $extraData['dnd5e'] = [
+                //'clase' => $personaje->clase,
+                'nivel' => $personaje->nivel,
+                //'raza' => $personaje->raza,
+                //'puntos_de_vida' => $personaje->puntos_de_vida,
+                'bono_competencia' => $personaje->getBonoCompetencia(),
+                'modificadores'=> [
+                    'Fuerza' => $personaje->getModificadorAtributo('Fuerza'),
+                    'Destreza' => $personaje->getModificadorAtributo('Destreza'),
+                    'Constitución' => $personaje->getModificadorAtributo('Constitución'),
+                    'Inteligencia' => $personaje->getModificadorAtributo('Inteligencia'),
+                    'Sabiduría' => $personaje->getModificadorAtributo('Sabiduría'),
+                    'Carisma' => $personaje->getModificadorAtributo('Carisma'),
+                ]
+            ];
+        }
 
         return Inertia::render('Personajes/Show', [
             'personaje' => $personaje,
             'sistema' => $sistema,
+            'extraData' => $extraData,
+            'habilidades' => $todasLasHabilidades,
         ]);
     }
 

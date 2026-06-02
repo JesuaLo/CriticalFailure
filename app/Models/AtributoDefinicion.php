@@ -11,6 +11,7 @@ class AtributoDefinicion extends Model
     protected $fillable = [
         'sistema_de_juego_id',
         'nombre',
+        'abreviatura',
         'tipo_dato',
     ];
 
@@ -22,5 +23,10 @@ class AtributoDefinicion extends Model
     public function valores()
     {
         return $this->hasMany(AtributoPersonajeValor::class, 'atributo_definicion_id');
+    }
+
+    public function habilidades()
+    {
+        return $this->hasMany(HabilidadDefinicion::class, 'atributo_definicion_id');
     }
 }

@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('sistema_de_juego_id')->constrained('sistemas_de_juegos')->onDelete('cascade');
             $table->string('nombre');
+            $table->string('abreviatura')->nullable();
             $table->string('tipo_dato')->default('integer');
             $table->timestamps();
 
